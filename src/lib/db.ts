@@ -1,13 +1,15 @@
 import "server-only";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 
-let client: SupabaseClient | null = null;
+let client: NeonQueryFunction<false, false> | null = null;
 
-/** Server-only Supabase client. Null until the project's keys are set. */
+/** Server-only Postgres (Neon) client. Null until DATABASE_URL is set. */
 export function db() {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) return null;
-  client ??= createClient(url, key, { auth: { persistSession: false } });
+  const url = process.env.DATABASE_URL;
+  if (!url) return null;
+  client ??= neon(url);
   return client;
 }
+
+/** Postgres error text, for matching the reserve functions' named exceptions. */
+export const pgMessage = (e: unknown) => String((e as { message?: string })?.message ?? e);

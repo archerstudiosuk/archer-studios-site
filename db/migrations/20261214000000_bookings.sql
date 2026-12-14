@@ -40,12 +40,9 @@ create table public.blackouts (
   check (ends_at > starts_at)
 );
 
-alter table public.bookings enable row level security;
-alter table public.blackouts enable row level security;
--- No public policies: only the server (service role) reads and writes.
 
 create or replace function public.expire_stale_holds() returns void
-language sql security definer set search_path = public as $$
+language sql as $$
   update bookings set status = 'expired'
   where status = 'pending' and hold_expires_at < now();
 $$;
@@ -56,7 +53,7 @@ create or replace function public.reserve_slot(
   p_name text, p_email text, p_phone text, p_notes text,
   p_amount integer, p_hold_minutes integer default 30
 ) returns uuid
-language plpgsql security definer set search_path = public as $$
+language plpgsql as $$
 declare v_id uuid;
 begin
   perform expire_stale_holds();
@@ -80,7 +77,7 @@ create or replace function public.reserve_seat(
   p_name text, p_email text, p_phone text, p_notes text,
   p_amount integer, p_hold_minutes integer default 30
 ) returns uuid
-language plpgsql security definer set search_path = public as $$
+language plpgsql as $$
 declare v_id uuid; v_taken integer;
 begin
   perform pg_advisory_xact_lock(hashtext('cohort:' || p_cohort));
@@ -97,7 +94,3 @@ begin
   returning id into v_id;
   return v_id;
 end $$;
-
-revoke all on function public.reserve_slot from public, anon, authenticated;
-revoke all on function public.reserve_seat from public, anon, authenticated;
-revoke all on function public.expire_stale_holds from public, anon, authenticated;

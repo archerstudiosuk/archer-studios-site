@@ -46,24 +46,16 @@ async function busyRanges(from: Date, to: Date): Promise<Range[]> {
   const ranges = eventRanges();
   if (!client) return ranges;
 
-  await client.rpc("expire_stale_holds");
-  const [bookings, blackouts] = await Promise.all([
-    client
-      .from("bookings")
-      .select("starts_at, ends_at")
-      .is("cohort_id", null)
-      .in("status", ["pending", "confirmed"])
-      .lt("starts_at", to.toISOString())
-      .gt("ends_at", from.toISOString()),
-    client
-      .from("blackouts")
-      .select("starts_at, ends_at")
-      .lt("starts_at", to.toISOString())
-      .gt("ends_at", from.toISOString()),
-  ]);
-  if (bookings.error) throw bookings.error;
-  if (blackouts.error) throw blackouts.error;
-  for (const r of [...bookings.data, ...blackouts.data]) {
+  await client`select expire_stale_holds()`;
+  const f = from.toISOString(),
+    t = to.toISOString();
+  const rows = await client`
+    select starts_at, ends_at from bookings
+      where cohort_id is null and status in ('pending', 'confirmed')
+        and starts_at < ${t} and ends_at > ${f}
+    union all
+    select starts_at, ends_at from blackouts where starts_at < ${t} and ends_at > ${f}`;
+  for (const r of rows) {
     ranges.push({ start: new Date(r.starts_at).getTime(), end: new Date(r.ends_at).getTime() });
   }
   return ranges;
@@ -107,13 +99,10 @@ export async function eventAvailability(cls: EventClass): Promise<InstanceAvaila
   const client = db();
   const taken = new Map<string, number>();
   if (client) {
-    await client.rpc("expire_stale_holds");
-    const { data, error } = await client
-      .from("bookings")
-      .select("cohort_id")
-      .eq("class_slug", cls.slug)
-      .in("status", ["pending", "confirmed"]);
-    if (error) throw error;
+    await client`select expire_stale_holds()`;
+    const data = await client`
+      select cohort_id from bookings
+        where class_slug = ${cls.slug} and status in ('pending', 'confirmed')`;
     for (const r of data) taken.set(r.cohort_id, (taken.get(r.cohort_id) ?? 0) + 1);
   }
   const cutoff = Date.now() + MIN_NOTICE_HOURS * 3600000;

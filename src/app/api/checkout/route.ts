@@ -2,7 +2,7 @@ import { z } from "zod";
 import { getClass, formatDuration } from "@/content/classes";
 import { site } from "@/content/site";
 import { eventAvailability, slotAvailability } from "@/lib/availability";
-import { db } from "@/lib/db";
+import { db, pgMessage } from "@/lib/db";
 import { stripe } from "@/lib/stripe";
 import { fmtLongDate, fmtTime } from "@/lib/time";
 
@@ -52,19 +52,10 @@ export async function POST(req: Request) {
       ends = slot.end;
       const d = new Date(starts);
       label = `${fmtLongDate(d)}, ${fmtTime(d)} (${formatDuration(cls.durationMinutes)})`;
-      const { data, error } = await client.rpc("reserve_slot", {
-        p_class_slug: cls.slug,
-        p_starts: starts,
-        p_ends: ends,
-        p_name: b.name,
-        p_email: b.email,
-        p_phone: b.phone,
-        p_notes: notes,
-        p_amount: cls.pricePence,
-        p_hold_minutes: HOLD_MINUTES + 5, // outlives the Stripe session
-      });
-      if (error) throw error;
-      bookingId = data as string;
+      const [row] = await client`
+        select reserve_slot(${cls.slug}, ${starts}, ${ends}, ${b.name}, ${b.email}, ${b.phone},
+          ${notes}, ${cls.pricePence}, ${HOLD_MINUTES + 5}) as id`;
+      bookingId = row.id as string;
     } else {
       const instances = await eventAvailability(cls);
       const cohort = instances.find((c) => c.id === b.cohortId);
@@ -75,24 +66,13 @@ export async function POST(req: Request) {
       const last = new Date(cohort.sessions[cohort.sessions.length - 1]);
       ends = new Date(last.getTime() + cls.durationMinutes * 60000).toISOString();
       label = `${cohort.title ? `${cohort.title}, ` : ""}${cohort.sessions.map((x) => fmtLongDate(new Date(x))).join(" and ")}, from ${fmtTime(new Date(starts))}`;
-      const { data, error } = await client.rpc("reserve_seat", {
-        p_class_slug: cls.slug,
-        p_cohort: cohort.id,
-        p_capacity: cls.capacity,
-        p_starts: starts,
-        p_ends: ends,
-        p_name: b.name,
-        p_email: b.email,
-        p_phone: b.phone,
-        p_notes: notes,
-        p_amount: cls.pricePence,
-        p_hold_minutes: HOLD_MINUTES + 5, // outlives the Stripe session
-      });
-      if (error) throw error;
-      bookingId = data as string;
+      const [row] = await client`
+        select reserve_seat(${cls.slug}, ${cohort.id}, ${cls.capacity}, ${starts}, ${ends}, ${b.name},
+          ${b.email}, ${b.phone}, ${notes}, ${cls.pricePence}, ${HOLD_MINUTES + 5}) as id`;
+      bookingId = row.id as string;
     }
   } catch (e) {
-    const msg = String((e as { message?: string })?.message ?? e);
+    const msg = pgMessage(e);
     if (msg.includes("slot_taken") || msg.includes("cohort_full")) {
       return Response.json({ error: "Someone beat you to it. Pick another time." }, { status: 409 });
     }
@@ -125,11 +105,11 @@ export async function POST(req: Request) {
       success_url: `${origin}/book/confirmed?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/book/${cls.slug}?cancelled=${bookingId}`,
     });
-    await client.from("bookings").update({ stripe_session_id: session.id }).eq("id", bookingId);
+    await client`update bookings set stripe_session_id = ${session.id} where id = ${bookingId}`;
     return Response.json({ url: session.url });
   } catch (e) {
     console.error(e);
-    await client.from("bookings").update({ status: "expired" }).eq("id", bookingId);
+    await client`update bookings set status = 'expired' where id = ${bookingId}`;
     return Response.json({ error: "Payment could not start. Try again." }, { status: 502 });
   }
 }

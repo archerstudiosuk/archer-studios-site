@@ -22,26 +22,25 @@ export async function POST(req: Request) {
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     const s = event.data.object;
     if (s.payment_status === "paid") {
-      const { error } = await client
-        .from("bookings")
-        .update({
-          status: "confirmed",
-          confirmed_at: new Date().toISOString(),
-          hold_expires_at: null,
-          stripe_payment_intent: typeof s.payment_intent === "string" ? s.payment_intent : null,
-        })
-        .eq("id", s.metadata?.bookingId ?? s.client_reference_id ?? "");
-      if (error) return new Response("DB error", { status: 500 });
+      const id = s.metadata?.bookingId ?? s.client_reference_id ?? "";
+      const pi = typeof s.payment_intent === "string" ? s.payment_intent : null;
+      try {
+        await client`
+          update bookings set status = 'confirmed', confirmed_at = now(), hold_expires_at = null,
+            stripe_payment_intent = ${pi}
+          where id = ${id}`;
+      } catch {
+        return new Response("DB error", { status: 500 });
+      }
     }
   }
 
   if (event.type === "checkout.session.expired") {
     const s = event.data.object;
-    await client
-      .from("bookings")
-      .update({ status: "expired" })
-      .eq("id", s.metadata?.bookingId ?? "")
-      .eq("status", "pending");
+    const id = s.metadata?.bookingId;
+    if (id) {
+      await client`update bookings set status = 'expired' where id = ${id} and status = 'pending'`;
+    }
   }
 
   return new Response("ok");

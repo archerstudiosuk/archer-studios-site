@@ -19,12 +19,10 @@ async function lookup(sessionId?: string) {
   try {
     const session = await pay.checkout.sessions.retrieve(sessionId);
     if (session.payment_status !== "paid") return null;
-    const { data } = await client
-      .from("bookings")
-      .select("class_slug, starts_at, customer_name")
-      .eq("id", session.metadata?.bookingId ?? "")
-      .single();
-    return data;
+    const [row] = await client`
+      select class_slug, starts_at, customer_name from bookings
+      where id = ${session.metadata?.bookingId ?? ""}`;
+    return row as { class_slug: string; starts_at: string; customer_name: string } | undefined;
   } catch {
     return null;
   }
