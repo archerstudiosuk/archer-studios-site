@@ -14,7 +14,6 @@ const TZ = "Europe/London";
 const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, ...o });
 const timeF = fmt({ hour: "2-digit", minute: "2-digit" });
 const dayF = fmt({ weekday: "long", day: "numeric", month: "long" });
-const shortF = fmt({ weekday: "short", day: "numeric", month: "short" });
 const monthF = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 
 function monthsOf(days: Day[]) {
@@ -28,12 +27,14 @@ export function BookingFlow({
   pricePence,
   priceNote,
   needsAddress,
+  durationMinutes,
 }: {
   slug: string;
   name: string;
   pricePence: number;
   priceNote: string;
   needsAddress?: boolean;
+  durationMinutes: number;
 }) {
   const [data, setData] = useState<Data | null>(null);
   const [loadError, setLoadError] = useState("");
@@ -167,7 +168,10 @@ export function BookingFlow({
               >
                 <span className={s.cohortDate}>{c.title ?? c.sessions.map((x) => dayF.format(new Date(x))).join(" and ")}</span>
                 <span className={s.cohortMeta}>
-                  {c.sessions.map((x) => shortF.format(new Date(x))).join(" and ")}, from {timeF.format(new Date(c.sessions[0]))}
+                  {c.title ? `${dayF.format(new Date(c.sessions[0]))}, ` : ""}
+                  {timeF.format(new Date(c.sessions[0]))} to{" "}
+                  {timeF.format(new Date(new Date(c.sessions[0]).getTime() + durationMinutes * 60000))}
+                  {c.sessions.length > 1 ? " both days" : ""}
                 </span>
                 <span className={s.seats}>
                   {c.seatsLeft === 0 ? "Full" : c.seatsLeft === 1 ? "Last seat" : `${c.seatsLeft} seats left`}

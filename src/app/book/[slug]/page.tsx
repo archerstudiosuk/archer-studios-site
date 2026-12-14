@@ -67,6 +67,7 @@ export default async function BookClass({ params }: PageProps<"/book/[slug]">) {
             pricePence={c.pricePence}
             priceNote={c.kind === "event" ? c.priceNote : "per session"}
             needsAddress={c.kind === "slot" && c.needsAddress}
+            durationMinutes={c.durationMinutes}
           />
         </div>
       </div>

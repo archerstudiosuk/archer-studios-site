@@ -14,8 +14,8 @@ export function Footer() {
             <Mark className={s.mark} />
           </Link>
           <p>
-            Music production lessons in Salisbury. One to one, in small groups, and never from a
-            script.
+            Music production lessons in Salisbury, online and at yours. Taught by a producer with
+            international hits, never from a script.
           </p>
         </div>
         <div className={s.col}>
