@@ -1,0 +1,37 @@
+// Working details. Everything marked DRAFT needs confirming by Ed before launch.
+export const site = {
+  name: "Archer Studios",
+  legalName: "Archer Studios",
+  founder: "Ed Docherty",
+  tagline: "Music production lessons in Salisbury",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.archerstudios.co.uk",
+  email: "projects@archerstudios.co.uk",
+  phone: "",
+  address: {
+    street: "",
+    locality: "Salisbury",
+    region: "Wiltshire",
+    postcode: "SP1",
+    country: "GB",
+  },
+  geo: { lat: 51.0688, lng: -1.7945 },
+  areaServed: [
+    "Salisbury",
+    "Wilton",
+    "Amesbury",
+    "Downton",
+    "Romsey",
+    "Andover",
+    "Warminster",
+    "Shaftesbury",
+    "Wiltshire",
+  ],
+  socials: {
+    instagram: "",
+    youtube: "",
+    tiktok: "",
+    soundcloud: "",
+  },
+  timeZone: "Europe/London",
+  currency: "gbp",
+};

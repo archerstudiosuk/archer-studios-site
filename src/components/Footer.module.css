@@ -1,0 +1,90 @@
+.footer {
+  position: relative;
+  overflow: hidden;
+  padding-top: clamp(4rem, 8vw, 7rem);
+  border-top: 1px solid var(--line-dark);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, 1fr);
+  gap: 3rem 2rem;
+}
+
+.lead p {
+  max-width: 22rem;
+  color: var(--stone);
+  margin-top: 1rem;
+}
+
+.col h2 {
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--stone);
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  margin-bottom: 1.25rem;
+}
+
+.col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.col a {
+  opacity: 0.85;
+  transition: opacity 0.3s;
+}
+.col a:hover {
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.word {
+  margin-top: clamp(3rem, 6vw, 5rem);
+  font-size: clamp(6rem, 26vw, 26rem);
+  line-height: 0.75;
+  letter-spacing: -0.07em;
+  font-weight: 500;
+  color: var(--ink-2);
+  user-select: none;
+  white-space: nowrap;
+  transform: translateY(0.12em);
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem 0;
+  font-size: 0.8125rem;
+  color: var(--stone);
+  border-top: 1px solid var(--line-dark);
+  position: relative;
+  z-index: 1;
+  background: var(--ink);
+}
+
+.legal nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lead {
+    grid-column: 1 / -1;
+  }
+}
+
+.mark {
+  width: 2.5rem;
+  height: 2.5rem;
+}

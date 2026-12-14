@@ -1,0 +1,93 @@
+.head {
+  padding-block: clamp(4rem, 10vw, 8rem) clamp(3rem, 6vw, 5rem);
+}
+
+.title {
+  font-size: clamp(3rem, 7.5vw, 7.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  margin-top: 1.25rem;
+  max-width: 16ch;
+}
+
+.title em {
+  color: var(--signal);
+}
+
+.lede {
+  margin-top: 2rem;
+  max-width: 36rem;
+  font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+  color: rgba(243, 239, 232, 0.72);
+}
+
+.body {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding-block: clamp(3rem, 7vw, 6rem) clamp(5rem, 10vw, 9rem);
+}
+
+.prose {
+  max-width: 42rem;
+  font-size: 1.125rem;
+  color: #3c3934;
+}
+
+.prose h2 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  color: var(--ink);
+  margin: 3.5rem 0 1rem;
+}
+
+.prose h2:first-child {
+  margin-top: 0;
+}
+
+.prose p + p,
+.prose ul + p,
+.prose p + ul {
+  margin-top: 1rem;
+}
+
+.prose ul {
+  padding-left: 1.125rem;
+}
+
+.prose li + li {
+  margin-top: 0.5rem;
+}
+
+.prose a {
+  border-bottom: 1px solid currentColor;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+}
+
+.crumbs {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--stone);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.crumbs li + li::before {
+  content: "/";
+  margin-right: 0.5rem;
+  opacity: 0.5;
+}
+
+.crumbs a:hover {
+  color: var(--bone);
+}
+
+@media (max-width: 860px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+}

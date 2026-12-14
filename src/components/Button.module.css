@@ -1,0 +1,119 @@
+.button {
+  --bg: var(--bone);
+  --fg: var(--ink);
+  --bd: var(--bone);
+  --glow: rgba(243, 239, 232, 0.32);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.875rem;
+  border: 2px solid var(--bd);
+  border-radius: 10rem;
+  background: var(--bg);
+  color: var(--fg);
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    box-shadow 0.5s var(--ease-out),
+    border-color 0.5s var(--ease-out),
+    opacity 0.3s;
+}
+
+.button:hover {
+  box-shadow: 0 0 16px 0 var(--glow);
+}
+
+.button[aria-disabled="true"],
+.button:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* Secondary: outline only. */
+.ghost {
+  --bg: transparent;
+  --fg: currentColor;
+  --bd: var(--line-dark);
+}
+
+.ghost:hover {
+  --bd: rgba(243, 239, 232, 0.4);
+  box-shadow: none;
+}
+
+/* On light sections. */
+.dark {
+  --bg: var(--ink);
+  --fg: var(--bone);
+  --bd: var(--ink);
+  --glow: rgba(14, 14, 13, 0.25);
+}
+
+.ghostDark {
+  --bg: transparent;
+  --fg: var(--ink);
+  --bd: var(--line-light);
+}
+
+.ghostDark:hover {
+  --bd: rgba(14, 14, 13, 0.4);
+  box-shadow: none;
+}
+
+.signal {
+  --bg: var(--signal);
+  --fg: var(--ink);
+  --bd: var(--signal);
+  --glow: rgba(255, 91, 46, 0.45);
+}
+
+.small {
+  min-height: 2.5rem;
+  padding: 0 1.25rem;
+  font-size: 0.9375rem;
+}
+
+.full {
+  width: 100%;
+}
+
+/* The roll: label leaves upward, its twin arrives from below. */
+.track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding-top: 1px;
+}
+
+.label,
+.twin {
+  display: block;
+  transition: transform 0.5s var(--ease-out);
+  will-change: transform;
+}
+
+.twin {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translate3d(0, 200%, 0);
+}
+
+.button:hover .label,
+.button:focus-visible .label {
+  transform: translate3d(0, -200%, 0);
+}
+
+.button:hover .twin,
+.button:focus-visible .twin {
+  transform: translate3d(0, 0, 0);
+}

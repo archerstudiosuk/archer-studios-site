@@ -1,0 +1,75 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem clamp(2rem, 5vw, 4rem);
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line-dark);
+}
+
+.bar p {
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+}
+
+.bar p span {
+  display: block;
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--stone);
+  margin-bottom: 0.25rem;
+}
+
+.bar > :last-child {
+  margin-left: auto;
+}
+
+.copy {
+  font-size: 1.25rem;
+  color: #3c3934;
+  max-width: 40rem;
+}
+
+.copy p + p {
+  margin-top: 1.25rem;
+}
+
+.copy h2 {
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: #6f6a62;
+  margin: 3rem 0 1rem;
+}
+
+.copy ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--line-light);
+}
+
+.copy li {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line-light);
+}
+
+.others {
+  margin-top: clamp(5rem, 10vw, 8rem);
+}
+
+.otherGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 700px) {
+  .bar > :last-child {
+    margin-left: 0;
+  }
+}
